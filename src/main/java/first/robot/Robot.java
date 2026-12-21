@@ -11,8 +11,6 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 
-import first.Constants;
-
 public class Robot extends LoggedOpModeRobot {
 
   public Robot() {
