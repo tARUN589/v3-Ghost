@@ -1,0 +1,10 @@
+{
+	"$schema": "https://doglog.studio/doglog.schema.json",
+	"robots": [
+		{
+			// Add a model, parts, and devices as the robot takes shape
+			"name": "v3-Ghost"
+		},
+		{ "name": "Ghost w/ Climb", "model": "MasterAssembly.glb", "mount": { "x": 0.0032, "y": 0.0001, "z": 0.0127 } }
+	]
+}

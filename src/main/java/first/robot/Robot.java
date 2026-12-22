@@ -11,9 +11,17 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 
-public class Robot extends LoggedOpModeRobot {
+import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.superstructure.Superstructure;
 
-  public Robot() {
+public class Robot extends LoggedOpModeRobot {
+  private Superstructure superstructure;
+  private Drive drive;
+
+  public Robot(Superstructure superstructure, Drive drive) {
+    this.superstructure = superstructure;
+    this.drive = drive;
+    
     Logger.recordMetadata("Name", "v3 Ghost");
 
     switch (Constants.mode) {
