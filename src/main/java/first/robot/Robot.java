@@ -15,13 +15,11 @@ import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.superstructure.Superstructure;
 
 public class Robot extends LoggedOpModeRobot {
-  private Superstructure superstructure;
-  private Drive drive;
+  public final Drive drive = new Drive();
+  public final Superstructure superstructure = new Superstructure();
 
-  public Robot(Superstructure superstructure, Drive drive) {
-    this.superstructure = superstructure;
-    this.drive = drive;
-    
+  public Robot() {
+
     Logger.recordMetadata("Name", "v3 Ghost");
 
     switch (Constants.mode) {

@@ -26,9 +26,7 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 
 import first.lib.util.FieldLayout;
-import first.robot.Robot;
 import first.robot.Constants;
-import first.robot.subsystems.drive.DriveTelemetry;
 
 public class Drive implements Mechanism {
     /**The most recently read drivetrain state */
