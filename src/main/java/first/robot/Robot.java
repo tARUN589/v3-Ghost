@@ -11,12 +11,20 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 
+import first.robot.controlboard.ControlBoard;
 import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.end_effector.EndEffector;
 import first.robot.subsystems.superstructure.Superstructure;
+import first.robot.subsystems.wrist.Wrist;
 
 public class Robot extends LoggedOpModeRobot {
+  private final EndEffector endEffector = new EndEffector();
+  private final Wrist wrist = new Wrist();
+ 
   public final Drive drive = new Drive();
-  public final Superstructure superstructure = new Superstructure();
+  public final Superstructure superstructure = new Superstructure(drive, endEffector, wrist);
+
+  public final ControlBoard controlBoard = new ControlBoard(drive, endEffector, wrist, superstructure);
 
   public Robot() {
 
@@ -45,5 +53,8 @@ public class Robot extends LoggedOpModeRobot {
   @Override
   public void robotPeriodic() {
     Scheduler.getDefault().run();
+
+    drive.periodic();
+    superstructure.periodic();
   }
 }

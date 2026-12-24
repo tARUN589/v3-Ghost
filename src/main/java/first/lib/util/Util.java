@@ -5,16 +5,12 @@ import java.util.List;
 
 import org.wpilib.util.Pair;
 
-import com.ctre.phoenix6.swerve.utility.LinearPath.State;
-
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.trajectory.HolonomicSample;
 import org.wpilib.math.trajectory.HolonomicTrajectory;
-import org.wpilib.math.trajectory.Trajectory;
 import org.wpilib.units.AngleUnit;
 import org.wpilib.units.BaseUnits;
 import org.wpilib.units.DistanceUnit;

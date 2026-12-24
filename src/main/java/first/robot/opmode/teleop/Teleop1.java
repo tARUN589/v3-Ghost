@@ -10,7 +10,6 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import first.robot.Robot;
-import first.robot.subsystems.drive.CommandSwerveDrivetrain;
 import first.robot.subsystems.drive.Drive;
 import first.robot.controlboard.ControlBoardConstants;
 import first.robot.subsystems.drive.DriveConstants;
@@ -37,6 +36,8 @@ public class Teleop1 extends PeriodicOpMode {
                   .withRotationalRate(-ControlBoardConstants.mDriverController.getRightX() * DriveConstants.kMaxAngularRate.in(RadiansPerSecond)).withDeadband(DriveConstants.kMaxSpeed.in(MetersPerSecond) * 0.15).withRotationalDeadband(DriveConstants.kMaxAngularRate.in(RadiansPerSecond)*0.15) // Drive counterclockwise with negative X (left)
       )
     );
+
+    robot.controlBoard.configureBindings();
   }
   
   @Override

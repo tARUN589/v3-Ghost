@@ -1,7 +1,6 @@
 package first.lib.sim;
 
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;

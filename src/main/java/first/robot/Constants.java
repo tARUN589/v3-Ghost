@@ -4,8 +4,6 @@ import org.wpilib.hardware.bus.CANPort;
 
 import com.ctre.phoenix6.CANBus;
 
-import choreo.auto.AutoFactory;
-
 public class Constants {
     private static boolean simExtensionSelected() {
     	String ext = System.getenv("HALSIM_EXTENSIONS");

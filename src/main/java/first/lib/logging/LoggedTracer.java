@@ -7,7 +7,6 @@
 
 package first.lib.logging;
 
-import org.wpilib.units.*;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.*;
 

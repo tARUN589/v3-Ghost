@@ -7,13 +7,9 @@ import org.wpilib.math.shape.Rectangle2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Distance;
-import org.wpilib.units.measure.LinearVelocity;
 import first.robot.Constants;
-import first.robot.subsystems.drive.DriveConstants;
-import first.robot.subsystems.drive.TunerConstants;
 
 /**
  * Contains various field dimensions and useful reference points. Dimensions are

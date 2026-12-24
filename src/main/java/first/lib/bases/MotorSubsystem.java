@@ -2,6 +2,7 @@ package first.lib.bases;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
@@ -10,7 +11,6 @@ import org.wpilib.units.measure.Voltage;
 import first.lib.io.MotorIO;
 import first.lib.io.MotorIO.Setpoint;
 import first.lib.logging.LoggedTracer;
-import first.robot.Robot;
 
 import java.util.function.Supplier;
 
@@ -29,6 +29,8 @@ public class MotorSubsystem<IO extends MotorIO> implements Mechanism {
 	public MotorSubsystem(IO io, String name) {
 		this.io = io;
 		this.name = name;
+
+		Scheduler.getDefault().addPeriodic(this::periodic);
 	}
 
 	public void periodic() {

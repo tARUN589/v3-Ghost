@@ -5,8 +5,6 @@ import static org.wpilib.units.Units.MetersPerSecond;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
-import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -18,8 +16,6 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Time;
-import org.wpilib.driverstation.DriverStation;
-import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.command3.Command;
