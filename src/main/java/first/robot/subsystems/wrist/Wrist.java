@@ -23,8 +23,8 @@ public class Wrist extends ServoMotorSubsystem<MotorIOTalonFX>{
 
     public void resetMotionMagicConstraints() {
         setMotionMagicConstraints(
-                WristConstants.kDefaultCruiseVelocity,
-                WristConstants.kDefaultAcceleration);
+            WristConstants.kDefaultCruiseVelocity,
+            WristConstants.kDefaultAcceleration);
     }
 
     public Command setMotionMagicConstraintsCommand(AngularVelocity velocity, AngularAcceleration acceleration) {

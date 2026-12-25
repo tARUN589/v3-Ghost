@@ -14,6 +14,7 @@ import org.wpilib.command3.Scheduler;
 
 import first.robot.controlboard.ControlBoard;
 import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.end_effector.EndEffector;
 import first.robot.subsystems.superstructure.Superstructure;
 import first.robot.subsystems.wrist.Wrist;
@@ -21,11 +22,12 @@ import first.robot.subsystems.wrist.Wrist;
 public class Robot extends LoggedOpModeRobot {
   private final EndEffector endEffector = new EndEffector();
   private final Wrist wrist = new Wrist();
+  private final Elevator elevator = new Elevator();
  
   public final Drive drive = new Drive();
-  public final Superstructure superstructure = new Superstructure(drive, endEffector, wrist);
+  public final Superstructure superstructure = new Superstructure(drive, endEffector, wrist, elevator);
 
-  public final ControlBoard controlBoard = new ControlBoard(drive, endEffector, wrist, superstructure);
+  public final ControlBoard controlBoard = new ControlBoard(drive, endEffector, wrist, elevator, superstructure);
 
   public Robot() {
 
