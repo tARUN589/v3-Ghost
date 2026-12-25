@@ -34,7 +34,7 @@ public class MotorSubsystem<IO extends MotorIO> implements Mechanism {
 	}
 
 	public void periodic() {
-		io.updateInputs();
+		io.updateAndLogInputs(name + " Inputs");
 		// Robot.batteryLogger.reportCurrentUsage(name, getSupplyCurrent().in(Units.Amps));
 		outputTelemetry();
 	}

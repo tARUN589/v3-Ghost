@@ -24,14 +24,19 @@ import first.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import first.lib.io.MotorIOTalonFXSim;
 import first.lib.sim.PivotSim;
 import first.lib.sim.PivotSim.PivotSimConstants;
+import first.robot.Constants;
+import first.robot.Constants.Mode;
 import first.robot.Ports;
-import first.robot.Robot;
 
 public class WristConstants {
-    public static final double kGearing = 100.0 / 38.0;
+    public static final double kGearing = 125.0 * (100.0 / 38.0);
 
-    public static final Angle kStagePosition = Degrees.of(0);
-    public static final Angle kScorePosition = Degrees.of(130);
+    public static final Angle kMaxAngle = Degrees.of(120);
+    public static final Angle kMinAngle = Degrees.of(-120);
+
+    public static final Angle kStagePosition = Degrees.of(-90);
+    public static final Angle kScorePosition = Degrees.of(45);
+    public static final Angle kStartPosition = kStagePosition;
     
     public static final Distance kArmLength = Inches.of(10.5);
     public static final AngularVelocity kDefaultCruiseVelocity = RotationsPerSecond.of(0.6);
@@ -41,10 +46,10 @@ public class WristConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot0.kP = 40.0;
-        config.Slot0.kD = 0.0;
-        config.Slot0.kS = 0.0;
-        config.Slot0.kG = 0.7;
+        config.Slot0.kP = 1200.0;
+        config.Slot0.kD = 25.0;
+        config.Slot0.kS = 0.001;
+        config.Slot0.kG = 0.028;
 
         config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         config.Slot0.GravityArmPositionOffset = -0.005;
@@ -84,12 +89,12 @@ public class WristConstants {
     }
 
     public static MotorIOTalonFX getMotorIO() {
-        if (Robot.isReal()) {
-            return new MotorIOTalonFX(getIOConfig());
-        } else {
+        if (Constants.mode == Mode.SIM) {
             return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+        } else {
+            return new MotorIOTalonFX(getIOConfig());
         }
-    }
+	}
 
     public static PivotSimConstants getSimConstants() {
 		PivotSimConstants simConstants = new PivotSimConstants();
@@ -97,10 +102,10 @@ public class WristConstants {
 		simConstants.armLength = kArmLength;
 		simConstants.momentOfInertia = KilogramSquareMeters.of(0.0929407639);
 		simConstants.motor = DCMotor.getKrakenX60Foc(1);
-		simConstants.mechanismMaxHardStop = kScorePosition;
-		simConstants.mechanismMinHardStop = kStagePosition;
-		simConstants.simGravity = false;
-		simConstants.mechanismStartPos = kStagePosition;
+		simConstants.mechanismMaxHardStop = kMaxAngle;
+		simConstants.mechanismMinHardStop = kMinAngle;
+		simConstants.simGravity = true;
+		simConstants.mechanismStartPos = kStartPosition;
 
 		return simConstants;
 	}

@@ -25,4 +25,8 @@ public class Superstructure implements Mechanism {
         Logger.recordOutput("End Effector Roller Speed", endEffector.getVelocity().in(RPM));
         Logger.recordOutput("Wrist Position", wrist.getPosition().in(Degrees));
     }
+
+    public void setSuperStructureDefault() {
+        endEffector.setDefaultCommand(endEffector.setpointCommand(endEffector.IDLE));
+    }
 }

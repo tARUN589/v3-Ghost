@@ -1,5 +1,7 @@
 package first.lib.io;
 
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.units.AngleUnit;
 import org.wpilib.units.AngularVelocityUnit;
 import org.wpilib.units.BaseUnits;
@@ -22,8 +24,8 @@ import java.util.function.UnaryOperator;
 public abstract class MotorIO {
 	public final AngleUnit unitType;
 	public final TimeUnit time;
-	protected final Inputs inputs;
-	protected final Inputs[] followerInputs;
+	protected final InputsAutoLogged inputs;
+	protected final InputsAutoLogged[] followerInputs;
 	private Setpoint setpoint = Setpoint.withNeutralSetpoint();
 	private boolean enabled = true;
 
@@ -31,6 +33,14 @@ public abstract class MotorIO {
 	 * Updates MotorIO's inputs with values from the motor.
 	 */
 	public abstract void updateInputs();
+
+	public final void updateAndLogInputs(String key) {
+		updateInputs();
+		Logger.processInputs(key, inputs);
+    	for (int i = 0; i < followerInputs.length; i++) {
+        	Logger.processInputs(key + "/Follower" + (i + 1), followerInputs[i]);
+    	}
+	}
 
 	/**
 	 * Set's the mechanism's current location as a given position.
@@ -167,12 +177,12 @@ public abstract class MotorIO {
 	protected MotorIO(AngleUnit unit, TimeUnit time, int numFollowers) {
 		this.unitType = unit;
 		this.time = time;
-		inputs = new Inputs();
+		inputs = new InputsAutoLogged();
 
-		followerInputs = new Inputs[numFollowers];
+		followerInputs = new InputsAutoLogged[numFollowers];
 
 		for (int i = 0; i < numFollowers; i++) {
-			followerInputs[i] = new Inputs();
+			followerInputs[i] = new InputsAutoLogged();
 		}
 	}
 
@@ -260,7 +270,8 @@ public abstract class MotorIO {
 	/**
 	 * Class to store readings from a motor. Readings should be stored relative to the mechanism the motor is controlling.
 	 */
-	public class Inputs{
+	@AutoLog
+	public static class Inputs{
 		public AngularVelocity velocity = BaseUnits.AngleUnit.of(0.0).per(Units.Second);
 		public Angle position = BaseUnits.AngleUnit.of(0.0);
 		public Current statorCurrent = BaseUnits.CurrentUnit.of(0.0);

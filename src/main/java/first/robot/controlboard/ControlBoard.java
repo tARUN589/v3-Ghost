@@ -20,7 +20,10 @@ public class ControlBoard {
 
     public void configureBindings() {
         //Manual Binds
-        ControlBoardConstants.mOperatorController.dpadUp().onTrue(wrist.setpointCommand(Wrist.SCORE));
-        ControlBoardConstants.mOperatorController.dpadDown().onTrue(wrist.setpointCommand(Wrist.STAGE));
+        ControlBoardConstants.mOperatorController.dpadUp().onTrue(wrist.setpointCommand(wrist.SCORE));
+        ControlBoardConstants.mOperatorController.dpadDown().onTrue(wrist.setpointCommand(wrist.STAGE));
+
+        ControlBoardConstants.mOperatorController.dpadLeft().whileTrue(endEffector.followSetpointCommand(() -> endEffector.REVERSE));
+        ControlBoardConstants.mOperatorController.dpadRight().whileTrue(endEffector.followSetpointCommand(() -> endEffector.SCORE));
     }
 }

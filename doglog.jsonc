@@ -16,10 +16,10 @@
 						"roll": 180
 					},
 					"axis": "pitch",
-					"rest": 88.488,
+					"rest": -1.512,
 					"unit": "degrees",
-					"min": 0,
-					"max": 130,
+					"min": -120,
+					"max": 120,
 					"entry": "/AdvantageKit/RealOutputs/Wrist Position",
 				},
 			}

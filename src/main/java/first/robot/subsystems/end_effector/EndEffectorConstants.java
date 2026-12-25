@@ -18,6 +18,8 @@ import first.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import first.lib.io.MotorIOTalonFXSim;
 import first.lib.sim.RollerSim;
 import first.lib.sim.RollerSim.RollerSimConstants;
+import first.robot.Constants;
+import first.robot.Constants.Mode;
 import first.robot.Ports;
 import first.robot.Robot;
 
@@ -67,11 +69,11 @@ public class EndEffectorConstants {
     }
 
     public static MotorIOTalonFX getMotorIO() {
-		if (Robot.isReal()) {
-			return new MotorIOTalonFX(getIOConfig());
-		} else {
-			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		}
+        if (Constants.mode == Mode.SIM) {
+            return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+        } else {
+            return new MotorIOTalonFX(getIOConfig());
+        }
 	}
 
     public static RollerSimConstants getSimConstants() {
@@ -80,7 +82,7 @@ public class EndEffectorConstants {
 		simConstants.motor = new DCMotor(
 				12, 4.05, 275, 1.4, org.wpilib.math.util.Units.rotationsPerMinuteToRadiansPerSecond(7530), 1);
 		simConstants.gearing = kGearing;
-		simConstants.momentOfInertia = 0.000000001;
+		simConstants.momentOfInertia = 0.0001053503; 
 
 		return simConstants;
 	}

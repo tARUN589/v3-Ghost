@@ -9,13 +9,12 @@ import first.lib.io.MotorIO.Setpoint;
 import first.lib.io.MotorIOTalonFX;
 
 public class Wrist extends ServoMotorSubsystem<MotorIOTalonFX>{
-    public static final Setpoint IDLE = Setpoint.withCoastSetpoint();
-    public static final Setpoint STAGE = Setpoint.withMotionMagicSetpoint(WristConstants.kStagePosition);
-    public static final Setpoint SCORE = Setpoint.withMotionMagicSetpoint(WristConstants.kScorePosition);
+    public final Setpoint STAGE = Setpoint.withMotionMagicSetpoint(WristConstants.kStagePosition);
+    public final Setpoint SCORE = Setpoint.withMotionMagicSetpoint(WristConstants.kScorePosition);
     
     public Wrist() {
         super(WristConstants.getMotorIO(), "Wrist", WristConstants.kEpsilonThreshold);
-        setCurrentPosition(WristConstants.kStagePosition);
+        setCurrentPosition(WristConstants.kStartPosition);
     }
 
     public void setMotionMagicConstraints(AngularVelocity velocity, AngularAcceleration acceleration) {
