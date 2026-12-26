@@ -6,8 +6,11 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.trajectory.HolonomicSample;
 import org.wpilib.math.trajectory.Trajectory;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StructPublisher;
+import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 
 import java.lang.management.GarbageCollectorMXBean;
@@ -23,6 +26,22 @@ public class LogUtil {
 			new HashMap<String, StructPublisher<Pose2d>>();
 	public static HashMap<String, StructPublisher<Pose3d>> structPublishers3dMap =
 			new HashMap<String, StructPublisher<Pose3d>>();
+	public static final HashMap<String, DoublePublisher> errorTableMap = new HashMap<>();
+
+	public static final NetworkTable baseLoggingTable = NetworkTableInstance.getDefault().getTable("SmartDashboard");
+	public static final NetworkTable errorLoggingTable = baseLoggingTable.getSubTable("Errors");
+
+	public static void timestampError(String _key) {
+		DoublePublisher publisher;
+		String bufferedKey = _key + " Last Occured Seconds";
+		if (errorTableMap.containsKey(bufferedKey)) {
+			publisher = errorTableMap.get(bufferedKey);
+		} else {
+			publisher = errorLoggingTable.getDoubleTopic(bufferedKey).publish();
+		}
+		publisher.set(Timer.getTimestamp());
+		errorTableMap.put(bufferedKey, publisher);
+	}
 
 	public static void logPose2d(String loggerName, Pose2d pose) {
 		if (structPublishers2dMap.containsKey(loggerName)) {

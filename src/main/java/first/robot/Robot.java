@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.tunable.TunableRegistry;
 
 import first.robot.controlboard.ControlBoard;
 import first.robot.subsystems.drive.Drive;
@@ -56,6 +57,8 @@ public class Robot extends LoggedOpModeRobot {
   @Override
   public void robotPeriodic() {
     Scheduler.getDefault().run();
+    TunableRegistry.update();
+    Logger.recordOutput("Scheduler", Scheduler.proto, Scheduler.getDefault());
 
     drive.periodic();
     superstructure.periodic();

@@ -26,8 +26,8 @@ import first.robot.Robot;
 public class EndEffectorConstants {
     private static final double kGearing = 24.0 / 18.0;
 
-    public static final Voltage kScoreVoltage = Volts.of(4.0);
-    public static final Voltage kReverseVoltage = Volts.of(-3.5);
+    public static final Voltage kScoreVoltage = Volts.of(-3.0);
+    public static final Voltage kIntakeVoltage = Volts.of(4.0);
     public static final Voltage kSlowVoltage = Volts.of(2.0);
 
     public static TalonFXConfiguration getFXConfig() {

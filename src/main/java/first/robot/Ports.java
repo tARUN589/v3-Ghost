@@ -12,7 +12,9 @@ public enum Ports {
 	WRIST(10, Constants.superstructureBus),
 	END_EFFECTOR(11, Constants.superstructureBus),
 	END_EFFECTOR_FOLLOWER(12, Constants.superstructureBus),
-	CLIMB(13, Constants.climbBus);
+	CLIMB(13, Constants.climbBus),
+
+	CANRANGE(0, Constants.superstructureBus);
 
 	public final int id;
 	public final CANBus bus;

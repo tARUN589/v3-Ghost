@@ -151,9 +151,8 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 	 */
 	public Command setpointCommandWithWait(Setpoint setpoint) {
 		return run(coroutine -> {
-			coroutine.fork(waitForPositionCommand(BaseUnits.AngleUnit.of(setpoint.baseUnits)));
-
-			coroutine.await(setpointCommand(setpoint));
+			applySetpoint(setpoint);
+			coroutine.await(waitForPositionCommand(BaseUnits.AngleUnit.of(setpoint.baseUnits)));
 		}).named("Setpoint Command With Wait");
 	}
 
@@ -168,12 +167,11 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 	 */
 	public Command setpointCommandWithWait(Setpoint setpoint, Current statorCurrentThreshold) {
 		return run(coroutine -> {
-			coroutine.fork(Command.waitUntil(() ->
+			applySetpoint(setpoint);
+			coroutine.await(Command.waitUntil(() ->
 					nearPosition(BaseUnits.AngleUnit.of(setpoint.baseUnits))
 					|| debouncer.calculate(getStatorCurrent().gte(statorCurrentThreshold))
 				).named("Wait Until Angle/Current Threshold"));
-
-			coroutine.await(setpointCommand(setpoint));
 		}).named("Setpoint Command With Wait");
 	}
 
