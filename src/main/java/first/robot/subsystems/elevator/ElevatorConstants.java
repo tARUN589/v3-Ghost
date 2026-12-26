@@ -34,7 +34,7 @@ import first.robot.Constants.Mode;
 import first.robot.Ports;
 
 public class ElevatorConstants {
-    public static final Util.DistanceAngleConverter converter = new Util.DistanceAngleConverter(Inches.of((0.25 * 24) / (2 * Math.PI)));
+    public static final Util.DistanceAngleConverter converter = new Util.DistanceAngleConverter(Inches.of((0.25 * 24) / (2 * Math.PI) * 2));
 
     public static final double kGearing = 25.0;
 
@@ -56,12 +56,12 @@ public class ElevatorConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot0.kP = 0.0;
-        config.Slot0.kD = 0.0;
-        config.Slot0.kS = 0.0;
-        config.Slot0.kV = 0.0;
-        config.Slot0.kA = 0.0;
-        config.Slot0.kG = 0.1;
+        config.Slot0.kP = 100.0;
+        config.Slot0.kD = 2.0;
+        config.Slot0.kS = 0.005;
+        config.Slot0.kV = 3.1;
+        config.Slot0.kA = 0.005;
+        config.Slot0.kG = 0.0625;
 
         config.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         config.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
