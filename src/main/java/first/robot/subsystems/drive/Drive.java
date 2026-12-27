@@ -3,6 +3,8 @@ package first.robot.subsystems.drive;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.RadiansPerSecond;
 
+import org.littletonrobotics.junction.Logger;
+
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
@@ -15,6 +17,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Time;
@@ -34,7 +37,6 @@ public class Drive implements Mechanism {
     /** The swerve drivetrain controller created from tuner constants */
     private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
-
     /** The maximum speed of the drivetrain in meters per second at 12V */
     private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
 
@@ -44,13 +46,22 @@ public class Drive implements Mechanism {
     /** A WPILib Field2d object used to display the robot pose in the dashboard */
     private final Field2d elasticPose = new Field2d();
 
+    private final SwerveDriveOdometry simTruth = new SwerveDriveOdometry(
+        getDrivetrain().getKinematics(),
+        getDrivetrain().getState().RawHeading,
+        getDrivetrain().getState().ModulePositions);
+
+    private volatile Pose2d simTruePose = new Pose2d();
     /**
      * Constructs the Drive subsystem.
      * Initializes drivetrain state tracking and registers telemetry.
      */
     public Drive() {
         lastReadState = drivetrain.getState();
-        drivetrain.registerTelemetry(telemetry::telemeterize);
+        drivetrain.registerTelemetry(state -> {
+            telemetry.telemeterize(state);
+            simTruePose = simTruth.update(state.RawHeading, state.ModulePositions);
+        });
         Telemetry.log("Drive", this);
         Telemetry.log("Elastic Field 2D", elasticPose);
     }
@@ -67,6 +78,9 @@ public class Drive implements Mechanism {
      * Periodic method that updates the drivetrain state and outputs telemetry to dashboard.
      */
     public void periodic() {
+        Logger.recordOutput("Drive/Pose", getPose());
+        Logger.recordOutput("Drive/SimTruePose", getSimTruePose());
+
         lastReadState = drivetrain.getState();
         outputTelemetry();
     }
@@ -96,6 +110,10 @@ public class Drive implements Mechanism {
      */
     public Pose2d getPose() {
         return lastReadState.Pose;
+    }
+
+    public Pose2d getSimTruePose() {
+        return simTruth.getPose();
     }
 
     public Pose2d getLookaheadPose(Time lookaheadTime) {

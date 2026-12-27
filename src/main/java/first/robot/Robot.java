@@ -13,22 +13,36 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.tunable.TunableRegistry;
 
+import first.robot.Constants.Mode;
 import first.robot.controlboard.ControlBoard;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.end_effector.EndEffector;
 import first.robot.subsystems.superstructure.Superstructure;
+import first.robot.subsystems.vision.Vision;
+import first.robot.subsystems.vision.VisionConstants;
+import first.robot.subsystems.vision.VisionIOPhotonVision;
+import first.robot.subsystems.vision.VisionIOPhotonVisionSim;
 import first.robot.subsystems.wrist.Wrist;
 
 public class Robot extends LoggedOpModeRobot {
+  public final Drive drive = new Drive();
   private final EndEffector endEffector = new EndEffector();
   private final Wrist wrist = new Wrist();
   private final Elevator elevator = new Elevator();
+  private final Vision vision = new Vision(
+        drive.getDrivetrain().getVisionConsumer(),
+        (Robot.isSimulation())
+          ? new VisionIOPhotonVisionSim(VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getSimTruePose)
+          : new VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
+        (Robot.isSimulation())
+          ? new VisionIOPhotonVisionSim(VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getSimTruePose)
+          : new VisionIOPhotonVision(VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose)
+  );
  
-  public final Drive drive = new Drive();
-  public final Superstructure superstructure = new Superstructure(drive, endEffector, wrist, elevator);
+  public final Superstructure superstructure = new Superstructure(drive, endEffector, wrist, elevator, vision);
 
-  public final ControlBoard controlBoard = new ControlBoard(drive, endEffector, wrist, elevator, superstructure);
+  public final ControlBoard controlBoard = new ControlBoard(drive, endEffector, wrist, elevator, vision, superstructure);
 
   public Robot() {
 
@@ -61,6 +75,7 @@ public class Robot extends LoggedOpModeRobot {
     Logger.recordOutput("Scheduler", Scheduler.proto, Scheduler.getDefault());
 
     drive.periodic();
+    vision.periodic();
     superstructure.periodic();
   }
 }

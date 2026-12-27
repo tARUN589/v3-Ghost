@@ -7,6 +7,7 @@ import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.end_effector.EndEffector;
 import first.robot.subsystems.superstructure.Superstructure;
 import first.robot.subsystems.superstructure.SuperstructureConstants;
+import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.wrist.Wrist;
 
 public class ControlBoard {
@@ -14,13 +15,15 @@ public class ControlBoard {
 	private EndEffector endEffector;
     private Wrist wrist;
     private Elevator elevator;
+    private Vision vision;
 	private Superstructure superstructure;
 
-    public ControlBoard(Drive drive, EndEffector endEffector, Wrist wrist, Elevator elevator, Superstructure superstructure) {
+    public ControlBoard(Drive drive, EndEffector endEffector, Wrist wrist, Elevator elevator, Vision vision, Superstructure superstructure) {
         this.drive = drive;
 		this.endEffector = endEffector;
         this.wrist = wrist;
         this.elevator = elevator;
+        this.vision = vision;
         this.superstructure = superstructure;
     }
 
@@ -48,8 +51,13 @@ public class ControlBoard {
         ControlBoardConstants.mOperatorController.x().onTrue(elevator.setpointCommand(elevator.L3));
         ControlBoardConstants.mOperatorController.y().onTrue(elevator.setpointCommand(elevator.L4));
 
+        //Seed Field Centric
+        ControlBoardConstants.mDriverController.rightStick().onTrue(Command.noRequirements(coroutine -> {drive.getDrivetrain().seedFieldCentric();}).named("Seed Field Centric"));
+        ControlBoardConstants.mDriverController.rightStick().onTrue(Command.noRequirements(coroutine -> {drive.getDrivetrain().seedFieldCentric();}).named("Seed Field Centric"));
+
         //Toggles
         ControlBoardConstants.mOperatorController.leftTrigger().onTrue(Command.noRequirements(coroutine -> {SuperstructureConstants.canRangeManual.set(!SuperstructureConstants.canRangeManual.get());}).named("Manual CANRange Toggle"));
         ControlBoardConstants.mOperatorController.leftStick().onTrue(Command.noRequirements(coroutine -> {SuperstructureConstants.canRangeIgnore.set(!SuperstructureConstants.canRangeIgnore.get());}).named("CANRange Ignore Toggle"));
+        ControlBoardConstants.mOperatorController.rightTrigger().onTrue(Command.noRequirements(coroutine -> {vision.thriftyIgnore.set(!vision.thriftyIgnore.get());}).named("ThriftyCam Ignore Toggle"));
     }
 }

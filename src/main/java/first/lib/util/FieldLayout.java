@@ -1,21 +1,29 @@
 package first.lib.util;
 
+import org.wpilib.vision.apriltag.*;
 import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.shape.Rectangle2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Distance;
+import first.lib.logging.LogUtil;
+import first.lib.util.FieldLayout.Branch.Face;
 import first.robot.Constants;
+import first.robot.Robot;
+import first.robot.subsystems.drive.Drive;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Contains various field dimensions and useful reference points. Dimensions are
- * in inches, and sets
+ * in meters, and sets
  * of corners start in the lower left moving clockwise. <b>All units in
- * Inches</b> <br> as used in the game manual and field drawings
+ * Meters</b> <br>
  * <br>
  *
  * <p>
@@ -27,47 +35,30 @@ import first.robot.Constants;
  * Width refers to the <i>y</i> direction (as described by wpilib)
  */
 public class FieldLayout {
-	public static Field kAprilTagMap = Fields.FRC_2026_REBUILT_WELDED.loadField();
+	private static Drive layoutDrive = new Drive();
+
+	public static Distance kFieldLength = Units.Feet.of(57.0).plus(Units.Inches.of(6.875));
+	public static Distance kFieldWidth = Units.Feet.of(26.0).plus(Units.Inches.of(5.0));
+
+	public static Field kAprilTagMap = Fields.FRC_2025_REEFSCAPE_WELDED.loadField();
 	public static Distance kAprilTagWidth = Units.Inches.of(6.5);
-    public static Distance kFieldLength = Units.Inches.of(651.22);
-	public static Distance kFieldWidth = Units.Inches.of(317.69);
-	public static Distance kAllianceZoneX = Units.Inches.of(158.61);
-	public static Distance oppAllianceZone = Units.Meters.of(kAprilTagMap.getTagPose(10).get().getX());
-    public static final Translation2d center = new Translation2d(kFieldLength.div(2.0), kFieldWidth.div(2.0));
 
-    public static final Translation2d blueHubCenter = new Translation2d(Units.Inches.of(182.11), kFieldWidth.div(2.0));
-	public static final Translation2d redHubCenter = mirrorAboutX(blueHubCenter, center.getMeasureX());
-	public static final Pose2d blueOutpostPose = kAprilTagMap.getTagPose(13).get().toPose2d();
-	public static final Translation2d blueDepotCenter = new Translation2d(Units.Inches.of(13.5), kFieldWidth.div(2.0).plus(Units.Inches.of(75.93)));
-	public static final Translation2d kInnerBottomTrenchEdge = new Translation2d(Units.Inches.of(blueHubCenter.getX()), Units.Inches.of(50.34));
-	public static final Translation2d kInnerTopTrenchEdge = new Translation2d(Units.Inches.of(blueHubCenter.getX()), kFieldWidth.minus(Units.Inches.of(50.34)));
-	public static final Pose2d leftTower = kAprilTagMap.getTagPose(31).get().toPose2d().transformBy(new Transform2d(Units.Inches.of(40 + (3.51/2)), Units.Inches.of((32.25 / 2) + (5.875 + 1.5)), new Rotation2d()));
-	public static final Pose2d rightTower = kAprilTagMap.getTagPose(31).get().toPose2d().transformBy(new Transform2d(Units.Inches.of(40 + (3.51/2)), Units.Inches.of((32.25 / 2) + (5.875 + 1.5)).unaryMinus(), new Rotation2d()));
-	public static final Pose2d towerCenter = kAprilTagMap.getTagPose(31).get().toPose2d().transformBy(new Transform2d(Units.Inches.of(40 + (3.51/2)), Units.Inches.of(0.0), new Rotation2d()));
+	public static final Pose2d blueRightStationAlignPose =
+			new Pose2d(Units.Meters.of(1.28), Units.Meters.of(0.91), Rotation2d.fromDegrees(-127.5));
+	public static final Pose2d blueProcessorPose =
+			new Pose2d(Units.Meters.of(5.87), Units.Meters.of(0.394), Rotation2d.fromDegrees(-90.0));
+	public static final Pose2d redProcessorPose = handleAllianceFlip(blueProcessorPose, true);
+	public static final Translation2d blueReefCenter = new Translation2d(Units.Inches.of(176.75), kFieldWidth.div(2.0));
+	public static final Translation2d blueRightStationCenter =
+			new Translation2d(Units.Meters.of(0.6), Units.Meters.of(0.38));
 
-	public static final Distance neutralZoneNear = center.getMeasureY().minus(Units.Inches.of(120.0));
-    public static final Distance neutralZoneFar = center.getMeasureY().plus(Units.Inches.of(120.0));
+	public static final Distance markSeparation = Units.Inches.of(72.0);
+	public static final Translation2d blueMidMark = new Translation2d(Units.Inches.of(48.0), kFieldWidth.div(2.0));
+	public static final Translation2d blueLeftMark =
+			new Translation2d(Units.Inches.of(48.0), blueMidMark.getMeasureY().plus(markSeparation));
+	public static final Translation2d blueRightMark =
+			new Translation2d(Units.Inches.of(48.0), blueMidMark.getMeasureY().minus(markSeparation));
 
-	public static final Distance rightBumpStart = Units.Inches.of(158.84 - (47 / 2));
-	public static final Distance leftBumpEnd = Units.Inches.of(158.84 + (47 / 2));
-
-	public static final Distance trenchTagToCenter = Units.Inches.of(1.5/2.0);
-
-	public static final Translation2d kLeftBlueTrench = new Translation2d(blueHubCenter.getMeasureX(), kAprilTagMap.getTagPose(23).get().getMeasureY().plus(trenchTagToCenter));
-	public static final Translation2d kRightBlueTrench = new Translation2d(blueHubCenter.getMeasureX(), kAprilTagMap.getTagPose(28).get().getMeasureY().plus(trenchTagToCenter));
-	public static final Translation2d kLeftRedTrench = new Translation2d(redHubCenter.getMeasureX(), kAprilTagMap.getTagPose(7).get().getMeasureY().minus(trenchTagToCenter));
-	public static final Translation2d kRightRedTrench = new Translation2d(redHubCenter.getMeasureX(), kAprilTagMap.getTagPose(12).get().getMeasureY().minus(trenchTagToCenter));
-
-
-	public static final Rectangle2d rightNeutralZone = new Rectangle2d(
-		handleAllianceFlip(new Translation2d(0.0254 * 205.61, 0), Constants.isRedAlliance),
-		handleAllianceFlip(new Translation2d(0.0254 * 325.61, 0.0254 * 158.84), Constants.isRedAlliance)
-	);
-
-	public static final Rectangle2d leftNeutralZone = new Rectangle2d(
-		handleAllianceFlip(new Translation2d(0.0254 * 205.61, 0.0254* 158.84), Constants.isRedAlliance),
-		handleAllianceFlip(new Translation2d(0.0254 * 325.61, 0.0254 * 317.69), Constants.isRedAlliance)
-	);
 	public static Pose2d handleAllianceFlip(Pose2d blue_pose, boolean is_red_alliance) {
 		if (is_red_alliance) {
 			blue_pose = rotateAboutCenter(blue_pose, Rotation2d.k180deg);
@@ -90,55 +81,12 @@ public class FieldLayout {
 		return blue_rotation;
 	}
 
-	public static Rectangle2d handleAllianceFlip(Rectangle2d rect, boolean is_red_alliance) {
-		Translation2d cornerA = new Translation2d(
-			rect.getCenter().getTranslation().getX() - rect.getXWidth()/2,
-			rect.getCenter().getTranslation().getY() - rect.getYWidth()/2
-		);
-		Translation2d cornerB = new Translation2d(
-			rect.getCenter().getTranslation().getX() + rect.getXWidth()/2,
-			rect.getCenter().getTranslation().getY() + rect.getYWidth()/2
-		);
-
-		return new Rectangle2d(handleAllianceFlip(cornerA, is_red_alliance), handleAllianceFlip(cornerB, is_red_alliance));
-	}
-
 	public static Distance distanceFromAllianceWall(Distance x_coordinate, boolean is_red_alliance) {
 		if (is_red_alliance) {
 			return kFieldLength.minus(x_coordinate);
 		}
 		return x_coordinate;
 	}
-
-	/** Changes heading so the robot doesn't get stuck in the trench at certain angles
-	 * @param rotation current rotation
-	 * @return adjusted rotation
-	 */
-	public static Rotation2d clampAwayFromTrench(Rotation2d rotation) {
-		double deg = rotation.getDegrees();
-
-		if (deg >= 30 && deg <= 80) {
-			return Rotation2d.fromDegrees((deg - 30 < 80 - deg) ? 30 : 80);
-		}
-
-		if (deg >= -150 && deg <= -100) {
-			return Rotation2d.fromDegrees((deg - (-150) < -100 - deg) ? -150 : -100);
-		}
-
-		if (deg >= 120 && deg <= 170) {
-			return Rotation2d.fromDegrees((deg - 120 < 170 - deg) ? 120 : 170);
-		}
-
-		if (deg >= -60 && deg <= -10) {
-			return Rotation2d.fromDegrees((deg - (-60) < -10 - deg) ? -60 : -10);
-		}
-
-		return rotation;
-	}
-
-
-
-
 
 	public static Translation2d mirrorAboutX(Translation2d t, Distance xValue) {
 		return new Translation2d(xValue.in(Units.Meters) + (xValue.in(Units.Meters) - t.getX()), t.getY());
@@ -174,4 +122,282 @@ public class FieldLayout {
 		return rotateAboutPose(startPose, new Translation2d(kFieldLength.div(2.0), kFieldWidth.div(2.0)), rotation);
 	}
 
+	public static Rotation2d getBranchFaceRotation(Branch branch) {
+		return branch.getKey().face.rotation;
+	}
+
+	public static Rotation2d getFaceRotation(Face face) {
+		return face.rotation;
+	}
+
+	public static Pose2d getCoralScoringPose(Branch branch) {
+		Branch.BranchKey key = branch.getKey();
+		Rotation2d branchFaceRotation = getBranchFaceRotation(branch);
+		Transform2d centerOfReefToScoringLocation = new Transform2d(
+				coralInOutDistance,
+				key.isLeft ? coralLeftRightDistance : coralLeftRightDistance.times(-1.0),
+				new Rotation2d());
+		return new Pose2d(blueReefCenter, branchFaceRotation).transformBy(centerOfReefToScoringLocation);
+	}
+
+	public static Pose2d getAlgaeReefIntakePose(Face face) {
+		Rotation2d faceRotation = getFaceRotation(face);
+		Transform2d centerOfReefToReefIntakeLocation =
+				new Transform2d(algaeInOutDistance, Units.Inches.of(0.0), new Rotation2d());
+		return new Pose2d(blueReefCenter, faceRotation).transformBy(centerOfReefToReefIntakeLocation);
+	}
+
+	public static enum Branch {
+		A(new BranchKey(true, Face.NEAR_CENTER)),
+		B(new BranchKey(false, Face.NEAR_CENTER)),
+		C(new BranchKey(true, Face.NEAR_RIGHT)),
+		D(new BranchKey(false, Face.NEAR_RIGHT)),
+		E(new BranchKey(true, Face.FAR_RIGHT)),
+		F(new BranchKey(false, Face.FAR_RIGHT)),
+		G(new BranchKey(true, Face.FAR_CENTER)),
+		H(new BranchKey(false, Face.FAR_CENTER)),
+		I(new BranchKey(true, Face.FAR_LEFT)),
+		J(new BranchKey(false, Face.FAR_LEFT)),
+		K(new BranchKey(true, Face.NEAR_LEFT)),
+		L(new BranchKey(false, Face.NEAR_LEFT));
+
+		private final BranchKey key;
+
+		public static enum Face {
+			FAR_LEFT(Rotation2d.fromDegrees(240.0)), // IJ
+			NEAR_LEFT(Rotation2d.fromDegrees(300.0)), // KL
+			FAR_RIGHT(Rotation2d.fromDegrees(120.0)), // EF
+			NEAR_RIGHT(Rotation2d.fromDegrees(60.0)), // CD
+			FAR_CENTER(Rotation2d.fromDegrees(180.0)), // GH
+			NEAR_CENTER(Rotation2d.fromDegrees(0.0)); // AB
+
+			private final Rotation2d rotation;
+
+			private Face(Rotation2d rotation) {
+				this.rotation = rotation;
+			}
+		}
+
+		public static Map<Pose2d, Face> blueFaceMap = new HashMap<>();
+
+		static {
+			blueFaceMap.put(kAprilTagMap.getTagPose(17).get().toPose2d(), Face.NEAR_RIGHT);
+			blueFaceMap.put(kAprilTagMap.getTagPose(18).get().toPose2d(), Face.NEAR_CENTER);
+			blueFaceMap.put(kAprilTagMap.getTagPose(19).get().toPose2d(), Face.NEAR_LEFT);
+			blueFaceMap.put(kAprilTagMap.getTagPose(20).get().toPose2d(), Face.FAR_LEFT);
+			blueFaceMap.put(kAprilTagMap.getTagPose(21).get().toPose2d(), Face.FAR_CENTER);
+			blueFaceMap.put(kAprilTagMap.getTagPose(22).get().toPose2d(), Face.FAR_RIGHT);
+		}
+
+		public static Face getClosestFace(Pose2d pose, boolean isRedAlliance) {
+			Pose2d bluePose = handleAllianceFlip(pose, isRedAlliance);
+			Pose2d nearestPose = bluePose.nearest(new ArrayList<>(blueFaceMap.keySet()));
+			return blueFaceMap.get(nearestPose);
+		}
+
+		public static record BranchKey(boolean isLeft, Face face) {}
+
+		public static Map<BranchKey, Branch> branchMap = new HashMap<>();
+
+		static {
+			branchMap.put(A.getKey(), A);
+			branchMap.put(B.getKey(), B);
+			branchMap.put(C.getKey(), C);
+			branchMap.put(D.getKey(), D);
+			branchMap.put(E.getKey(), E);
+			branchMap.put(F.getKey(), F);
+			branchMap.put(G.getKey(), G);
+			branchMap.put(H.getKey(), H);
+			branchMap.put(I.getKey(), I);
+			branchMap.put(J.getKey(), J);
+			branchMap.put(K.getKey(), K);
+			branchMap.put(L.getKey(), L);
+		}
+
+		public static Map<Pose2d, Branch> leftBranches = new HashMap<>();
+
+		static {
+			leftBranches.put(getCoralScoringPose(A), A);
+			leftBranches.put(getCoralScoringPose(C), C);
+			leftBranches.put(getCoralScoringPose(E), E);
+			leftBranches.put(getCoralScoringPose(G), G);
+			leftBranches.put(getCoralScoringPose(I), I);
+			leftBranches.put(getCoralScoringPose(K), K);
+		}
+
+		public static Map<Pose2d, Branch> rightBranches = new HashMap<>();
+
+		static {
+			rightBranches.put(getCoralScoringPose(B), B);
+			rightBranches.put(getCoralScoringPose(D), D);
+			rightBranches.put(getCoralScoringPose(F), F);
+			rightBranches.put(getCoralScoringPose(H), H);
+			rightBranches.put(getCoralScoringPose(J), J);
+			rightBranches.put(getCoralScoringPose(L), L);
+		}
+
+		public static Map<Pose2d, Branch> branches = new HashMap<>();
+
+		static {
+			branches.put(getCoralScoringPose(A), A);
+			branches.put(getCoralScoringPose(B), B);
+			branches.put(getCoralScoringPose(C), C);
+			branches.put(getCoralScoringPose(D), D);
+			branches.put(getCoralScoringPose(E), E);
+			branches.put(getCoralScoringPose(F), F);
+			branches.put(getCoralScoringPose(G), G);
+			branches.put(getCoralScoringPose(H), H);
+			branches.put(getCoralScoringPose(I), I);
+			branches.put(getCoralScoringPose(J), J);
+			branches.put(getCoralScoringPose(K), K);
+			branches.put(getCoralScoringPose(L), L);
+		}
+
+		private Branch(BranchKey key) {
+			this.key = key;
+		}
+
+		public BranchKey getKey() {
+			return key;
+		}
+
+		public static Branch getWithParams(boolean isLeft, Face face) {
+			return branchMap.get(new BranchKey(isLeft, face));
+		}
+
+		public static Branch getClosestBranch(Pose2d referencePose, boolean isRedAlliance) {
+			Pose2d bluePose = handleAllianceFlip(referencePose, isRedAlliance);
+			Map<Pose2d, Branch> branchesMap = branches;
+			Pose2d nearestPose = bluePose.nearest(new ArrayList<>(branchesMap.keySet()));
+			return branchesMap.get(nearestPose);
+		}
+
+		public static Branch getClosestLeftRightBranch(boolean isLeft, Pose2d referencePose, boolean isRedAlliance) {
+			Pose2d bluePose = handleAllianceFlip(referencePose, isRedAlliance);
+			Map<Pose2d, Branch> branchesMap = isLeft ? leftBranches : rightBranches;
+			Pose2d nearestPose = bluePose.nearest(new ArrayList<>(branchesMap.keySet()));
+			return branchesMap.get(nearestPose);
+		}
+	}
+
+	public static enum Level {
+		L1,
+		L2,
+		L2_ALGAE,
+		L3,
+		L3_ALGAE,
+		L4,
+		ALGAE_READY,
+		PROCESSOR_ALGAE,
+		NET
+	}
+
+	public static final Distance coralInOutDistance = Units.Inches.of(-30.693);
+	public static final Distance coralLeftRightDistance = Units.Inches.of(6.469);
+
+	public static final Distance algaeInOutDistance = Units.Inches.of(-32.0);
+
+	public static final Distance blueRightStationCornerNoX = Units.Meters.of(1.6);
+	public static final Distance blueRightStationCornerNoY = Units.Meters.of(0.85);
+
+	public static final Distance fieldCrop = Units.Feet.of(-0.5);
+
+	public static boolean outsideField(Pose2d pose) {
+		return pose.getMeasureX().lte(blueRightStationCornerNoX)
+						&& pose.getMeasureY().lte(blueRightStationCornerNoY)
+				|| pose.getMeasureX().gte(FieldLayout.kFieldLength.minus(blueRightStationCornerNoX))
+						&& pose.getMeasureY().lte(blueRightStationCornerNoY)
+				|| pose.getMeasureX().lte(blueRightStationCornerNoX)
+						&& pose.getMeasureY().gte(FieldLayout.kFieldWidth.minus(blueRightStationCornerNoY))
+				|| pose.getMeasureX().gte(FieldLayout.kFieldLength.minus(blueRightStationCornerNoX))
+						&& pose.getMeasureY().gte(FieldLayout.kFieldWidth.minus(blueRightStationCornerNoY))
+				|| pose.getMeasureX().gte(FieldLayout.kFieldLength.minus(fieldCrop))
+				|| pose.getMeasureX().lte(Units.Meters.of(0.0).plus(fieldCrop))
+				|| pose.getMeasureY().gte(FieldLayout.kFieldWidth.minus(fieldCrop))
+				|| pose.getMeasureY().lte(Units.Meters.of(0.0).plus(fieldCrop));
+	}
+
+	public static Pose2d getProcessorScoringPose() {
+		return layoutDrive.getPose().nearest(List.of(blueProcessorPose, redProcessorPose));
+	}
+
+	public static boolean nearMark(Pose2d pose) {
+		return Util.epsilonEquals(
+						pose.getTranslation(),
+						FieldLayout.handleAllianceFlip(blueLeftMark, Constants.isRedAlliance),
+						Units.Feet.of(3.0))
+				|| Util.epsilonEquals(
+						pose.getTranslation(),
+						FieldLayout.handleAllianceFlip(blueMidMark, Constants.isRedAlliance),
+						Units.Feet.of(3.0))
+				|| Util.epsilonEquals(
+						pose.getTranslation(),
+						FieldLayout.handleAllianceFlip(blueRightMark, Constants.isRedAlliance),
+						Units.Feet.of(3.0));
+	}
+
+	public static final Distance getNetScoreLine(boolean isRedAlliance) {
+		Distance midline = kFieldLength.div(2.0);
+		Distance distanceFromMidline =
+				isRedAlliance ? distanceFromMidlineNetScore : distanceFromMidlineNetScore.unaryMinus();
+		return midline.plus(distanceFromMidline);
+	}
+
+	public static final Distance getFieldWidthMidline() {
+		return kFieldWidth.div(2.0);
+	}
+
+	public static final Rotation2d getNetScoreAngle(boolean isRedAlliance) {
+		return isRedAlliance ? netScoreAngle.plus(Rotation2d.k180deg) : netScoreAngle;
+	}
+
+	public static final Distance distanceFromMidlineNetScore = Units.Inches.of(34.0);
+	public static final Rotation2d netScoreAngle = Rotation2d.fromDegrees(20.0);
+
+	public static class AutoTargetZones {
+		public static Translation2d station =
+				new Translation2d(0.448 + fieldCrop.in(Units.Meters), fieldCrop.in(Units.Meters));
+		public static Translation2d xLineBot =
+				new Translation2d(getCoralScoringPose(Branch.F).getX(), fieldCrop.in(Units.Meters));
+		public static Translation2d xLineTop =
+				new Translation2d(getCoralScoringPose(Branch.F).getX(), 2.707);
+		public static Translation2d deCorner = new Translation2d(4.507, 2.707);
+		public static Translation2d bcCorner = new Translation2d(3.312, 3.366);
+		public static Translation2d stationWall = new Translation2d(0.448 + fieldCrop.in(Units.Meters), 0.914);
+
+		public static ArrayList<Translation2d> blueRightDetectionTargetZone = new ArrayList<Translation2d>();
+
+		static {
+			blueRightDetectionTargetZone.add(station);
+			blueRightDetectionTargetZone.add(xLineBot);
+			blueRightDetectionTargetZone.add(xLineTop);
+			blueRightDetectionTargetZone.add(deCorner);
+			blueRightDetectionTargetZone.add(bcCorner);
+			blueRightDetectionTargetZone.add(stationWall);
+		}
+
+		public static ArrayList<Translation2d> blueLeftDetectionTargetZone = new ArrayList<Translation2d>();
+
+		static {
+			for (Translation2d point : blueRightDetectionTargetZone) {
+				blueLeftDetectionTargetZone.add(mirrorAboutY(point, kFieldWidth.div(2.0)));
+			}
+		}
+
+		public static ArrayList<Translation2d> redRightDetectionTargetZone = new ArrayList<Translation2d>();
+
+		static {
+			for (Translation2d point : blueLeftDetectionTargetZone) {
+				redRightDetectionTargetZone.add(mirrorAboutX(point, kFieldLength.div(2.0)));
+			}
+		}
+
+		public static ArrayList<Translation2d> redLeftDetectionTargetZone = new ArrayList<Translation2d>();
+
+		static {
+			for (Translation2d point : blueRightDetectionTargetZone) {
+				redLeftDetectionTargetZone.add(mirrorAboutX(point, kFieldLength.div(2.0)));
+			}
+		}
+	}
 }

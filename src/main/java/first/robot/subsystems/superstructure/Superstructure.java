@@ -17,6 +17,7 @@ import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.elevator.ElevatorConstants;
 import first.robot.subsystems.end_effector.EndEffector;
+import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.wrist.Wrist;
 
 public class Superstructure implements Mechanism {
@@ -24,12 +25,14 @@ public class Superstructure implements Mechanism {
     private final EndEffector endEffector;
     private final Wrist wrist;
     private final Elevator elevator;
+    private final Vision vision;
 
-    public Superstructure(Drive drive, EndEffector endEffector, Wrist wrist, Elevator elevator) {
+    public Superstructure(Drive drive, EndEffector endEffector, Wrist wrist, Elevator elevator, Vision vision) {
         this.drive = drive;
         this.endEffector = endEffector;
         this.wrist = wrist;
         this.elevator = elevator;
+        this.vision = vision;
     }
 
     public void periodic() {
@@ -42,6 +45,7 @@ public class Superstructure implements Mechanism {
         Logger.recordOutput("Tunables/Max Roller Time", SuperstructureConstants.maxRollerTime.get());
         Logger.recordOutput("Tunables/CANRange Ignore", SuperstructureConstants.canRangeIgnore.get());
         Logger.recordOutput("Tunables/CANRange Manual", SuperstructureConstants.canRangeManual.get());
+        Logger.recordOutput("Tunables/ThriftyCam Ignore", vision.thriftyIgnore.get());
 
         SuperstructureConstants.CANRanges.update();
     }

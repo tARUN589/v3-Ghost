@@ -5,9 +5,7 @@ import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.tunable.TunableBoolean;
-import org.wpilib.tunable.TunableConfig;
 import org.wpilib.tunable.TunableDouble;
-import org.wpilib.tunable.TunableOption;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.Time;
