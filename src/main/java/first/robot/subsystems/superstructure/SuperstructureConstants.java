@@ -1,12 +1,14 @@
 package first.robot.subsystems.superstructure;
 
 import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.tunable.TunableBoolean;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
+import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.Time;
 
@@ -27,6 +29,23 @@ public class SuperstructureConstants {
 	public static final TunableBoolean canRangeIgnore = Tunables.addBoolean("CANRange Ignore", false);
     public static final TunableBoolean canRangeManual = Tunables.addBoolean("CANRange Manual", false);
     public static final TunableDouble maxRollerTime = Tunables.addDouble("Max Roller Time", 2.0);
+
+	public static final Distance reefAlignError = Inches.of(4.0);
+	public static final Angle reefAlignAngleError = Degrees.of(7.5);
+	public static final Distance stationAlignError = Inches.of(8.0);
+	public static final Angle stationAlignAngleError = Degrees.of(15.0);
+
+	public static Distance getAutoAlignScoringDistanceEpsilon() {
+		return Inches.of(0);
+	}
+	
+	public static Angle getAutoAlignScoringAngleEpsilon() {
+		return Degrees.of(0);
+	}
+
+	public static Time getAutoAlignScoringDelay() {
+		return Seconds.of(0);
+	}
 
     class CANRanges {
 		private static final double MIN_SIGNAL_THRESHOLD = 2500;

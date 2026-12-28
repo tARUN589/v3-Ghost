@@ -28,7 +28,6 @@ import org.wpilib.command3.Mechanism;
 
 import first.lib.util.FieldLayout;
 import first.robot.Constants;
-import first.robot.controlboard.ControlBoardConstants;
 
 public class Drive implements Mechanism {
     /**The most recently read drivetrain state */
@@ -237,15 +236,4 @@ public class Drive implements Mechanism {
     private final SwerveRequest.FieldCentric defaultDriveRequest = new SwerveRequest.FieldCentric()
     .withDeadband(DriveConstants.kMaxSpeed.in(MetersPerSecond) * 0.1).withRotationalDeadband(DriveConstants.kMaxAngularRate.in(RadiansPerSecond) * 0.1) // Add a 10% deadband
     .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
-
-    public void setDriveDefault() {
-        getDrivetrain().setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            getDrivetrain().applyRequest("Default Drive Command", () ->
-            defaultDriveRequest.withVelocityX(-ControlBoardConstants.mDriverController.getLeftY() * DriveConstants.kMaxSpeed.in(MetersPerSecond)) // Drive forward with negative Y (forward)
-                .withVelocityY(-ControlBoardConstants.mDriverController.getLeftX() * DriveConstants.kMaxSpeed.in(MetersPerSecond)) // Drive left with negative X (left)
-                .withRotationalRate(-ControlBoardConstants.mDriverController.getRightX() * DriveConstants.kMaxAngularRate.in(RadiansPerSecond)).withDeadband(DriveConstants.kMaxSpeed.in(MetersPerSecond) * 0.15).withRotationalDeadband(DriveConstants.kMaxAngularRate.in(RadiansPerSecond)*0.15) // Drive counterclockwise with negative X (left)
-            )
-        );
-    }
 }

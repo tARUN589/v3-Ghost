@@ -4,6 +4,7 @@ import java.util.function.UnaryOperator;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
 
 import org.wpilib.math.util.*;
 import org.wpilib.math.geometry.Pose2d;
@@ -133,6 +134,7 @@ public class DriveConstants {
 	}
 
     public static final SwerveRequest.FieldCentric PIDToPoseRequest = new SwerveRequest.FieldCentric()
+			.withForwardPerspective(ForwardPerspectiveValue.BlueAlliance)
 			.withDeadband(DriveConstants.kMaxSpeed
 					.times(kSteerJoystickDeadband)
 					.div(10.0))
@@ -140,11 +142,6 @@ public class DriveConstants {
 					.times(kSteerJoystickDeadband)
 					.div(10.0))
 			.withDriveRequestType(DriveRequestType.Velocity);
-
-
-	
-
-
 
 	public static SynchronousPIDF getAutoAlignHeadingController() {
 		SynchronousPIDF controller = new SynchronousPIDF(5.0, 0.0, 0.0);

@@ -16,7 +16,7 @@ public class Teleop1 extends PeriodicOpMode {
     this.drive = robot.drive;
     this.superstructure = robot.superstructure;
 
-    drive.setDriveDefault();
+    robot.setDriveDefault();
     superstructure.setSuperStructureDefault();
 
     robot.controlBoard.configureBindings();

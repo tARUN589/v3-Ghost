@@ -51,9 +51,15 @@ public class ControlBoard {
         ControlBoardConstants.mOperatorController.x().onTrue(elevator.setpointCommand(elevator.L3));
         ControlBoardConstants.mOperatorController.y().onTrue(elevator.setpointCommand(elevator.L4));
 
+        //Auto Align
+        ControlBoardConstants.mDriverController.leftBumper().whileTrue(superstructure.leftAlignSmart());
+        ControlBoardConstants.mDriverController.rightBumper().whileTrue(superstructure.rightAlignSmart());
+        ControlBoardConstants.mOperatorController.leftBumper().whileTrue(superstructure.leftAlignSmart());
+        ControlBoardConstants.mOperatorController.rightBumper().whileTrue(superstructure.rightAlignSmart());
+
         //Seed Field Centric
         ControlBoardConstants.mDriverController.rightStick().onTrue(Command.noRequirements(coroutine -> {drive.getDrivetrain().seedFieldCentric();}).named("Seed Field Centric"));
-        ControlBoardConstants.mDriverController.rightStick().onTrue(Command.noRequirements(coroutine -> {drive.getDrivetrain().seedFieldCentric();}).named("Seed Field Centric"));
+        ControlBoardConstants.mOperatorController.rightStick().onTrue(Command.noRequirements(coroutine -> {drive.getDrivetrain().seedFieldCentric();}).named("Seed Field Centric"));
 
         //Toggles
         ControlBoardConstants.mOperatorController.leftTrigger().onTrue(Command.noRequirements(coroutine -> {SuperstructureConstants.canRangeManual.set(!SuperstructureConstants.canRangeManual.get());}).named("Manual CANRange Toggle"));

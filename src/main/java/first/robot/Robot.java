@@ -4,6 +4,8 @@
 
 package first.robot;
 
+import java.util.Optional;
+
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
@@ -11,10 +13,16 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.hardware.hal.AllianceStationID;
+import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.tunable.TunableRegistry;
 
+import first.lib.commands.DriveMaintainingHeading;
 import first.robot.Constants.Mode;
 import first.robot.controlboard.ControlBoard;
+import first.robot.controlboard.ControlBoardConstants;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.end_effector.EndEffector;
@@ -77,5 +85,31 @@ public class Robot extends LoggedOpModeRobot {
     drive.periodic();
     vision.periodic();
     superstructure.periodic();
+  }
+
+  @Override
+  public void disabledPeriodic() {
+    if (MatchState.getAlliance().isPresent()) {
+			Constants.isRedAlliance = MatchState.getAlliance().equals(Optional.of(Alliance.RED));
+		} else {
+			Constants.isRedAlliance =
+					DriverStationSim.getAllianceStationId().equals(AllianceStationID.RED_1)
+					|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.RED_2)
+					|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.RED_3);
+		}
+  }
+
+  public void setDriveDefault() {
+        drive.getDrivetrain().setDefaultCommand(
+            // Drivetrain will execute this command periodically
+            new DriveMaintainingHeading(
+              drive, 
+              superstructure, 
+              () -> ControlBoardConstants.mDriverController.getLeftY(), 
+              () -> ControlBoardConstants.mDriverController.getLeftX(), 
+              () -> -ControlBoardConstants.mDriverController.getRightX(), 
+              () -> superstructure.maintainHeadingEpsilon
+            )
+        );
   }
 }

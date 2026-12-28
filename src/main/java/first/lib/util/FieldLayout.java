@@ -35,8 +35,6 @@ import java.util.Map;
  * Width refers to the <i>y</i> direction (as described by wpilib)
  */
 public class FieldLayout {
-	private static Drive layoutDrive = new Drive();
-
 	public static Distance kFieldLength = Units.Feet.of(57.0).plus(Units.Inches.of(6.875));
 	public static Distance kFieldWidth = Units.Feet.of(26.0).plus(Units.Inches.of(5.0));
 
@@ -44,7 +42,7 @@ public class FieldLayout {
 	public static Distance kAprilTagWidth = Units.Inches.of(6.5);
 
 	public static final Pose2d blueRightStationAlignPose =
-			new Pose2d(Units.Meters.of(1.28), Units.Meters.of(0.91), Rotation2d.fromDegrees(-127.5));
+			new Pose2d(Units.Meters.of(1.17), Units.Meters.of(1.114), Rotation2d.fromDegrees(51.57));
 	public static final Pose2d blueProcessorPose =
 			new Pose2d(Units.Meters.of(5.87), Units.Meters.of(0.394), Rotation2d.fromDegrees(-90.0));
 	public static final Pose2d redProcessorPose = handleAllianceFlip(blueProcessorPose, true);
@@ -292,7 +290,7 @@ public class FieldLayout {
 		NET
 	}
 
-	public static final Distance coralInOutDistance = Units.Inches.of(-30.693);
+	public static final Distance coralInOutDistance = Units.Inches.of(-47.623);
 	public static final Distance coralLeftRightDistance = Units.Inches.of(6.469);
 
 	public static final Distance algaeInOutDistance = Units.Inches.of(-32.0);
@@ -317,8 +315,8 @@ public class FieldLayout {
 				|| pose.getMeasureY().lte(Units.Meters.of(0.0).plus(fieldCrop));
 	}
 
-	public static Pose2d getProcessorScoringPose() {
-		return layoutDrive.getPose().nearest(List.of(blueProcessorPose, redProcessorPose));
+	public static Pose2d getProcessorScoringPose(Pose2d robotPose) {
+		return robotPose.nearest(List.of(blueProcessorPose, redProcessorPose));
 	}
 
 	public static boolean nearMark(Pose2d pose) {
